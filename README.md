@@ -24,6 +24,7 @@ ___
   * [OCI Oracle Cloud Infrastructure Registry (OCIR)](#oci-oracle-cloud-infrastructure-registry-ocir)
   * [Quay.io](#quayio)
   * [DigitalOcean](#digitalocean-container-registry)
+  * [Scaleway Container Registry](#scaleway-container-registry)
   * [Authenticate to multiple registries](#authenticate-to-multiple-registries)
   * [Set scopes for the authentication token](#set-scopes-for-the-authentication-token)
 * [Customizing](#customizing)
@@ -586,6 +587,38 @@ jobs:
           password: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 ```
 
+### Scaleway Container Registry
+
+Use the secret key of a Scaleway [API key](https://www.scaleway.com/en/docs/iam/credentials/create-api-keys/)
+as the password. Scaleway ignores the username, but it can't be empty: use
+`nologin`. Create the API key for an [IAM application](https://www.scaleway.com/en/docs/iam/concepts/glossary/#application)
+whose policy grants only `ContainerRegistryFullAccess` (or `ContainerRegistryReadOnly`
+to pull) on the namespace's Project, rather than using your own user's key.
+
+```yaml
+name: ci
+
+on:
+  push:
+    branches: main
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    steps:
+      -
+        name: Login to Scaleway Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: rg.<region>.scw.cloud/<namespace>
+          username: nologin
+          password: ${{ secrets.SCW_SECRET_KEY }}
+```
+
+> [!NOTE]
+> Replace `<region>` with the namespace's region (e.g. `fr-par`, `nl-ams` or `pl-waw`)
+> and `<namespace>` with the name of your [registry namespace](https://www.scaleway.com/en/docs/container-registry/how-to/connect-docker-cli/).
+
 ### Authenticate to multiple registries
 
 To authenticate against multiple registries, you can specify the login-action
@@ -760,7 +793,7 @@ The following environment variables can be set as `step.env` keys:
 | Name                          | Type   | Default | Description                                                                                        |
 |-------------------------------|--------|---------|----------------------------------------------------------------------------------------------------|
 | `DOCKERHUB_OIDC_CONNECTIONID` | String |         | Docker Hub OIDC connection ID. Required for Docker Hub OIDC login                                  |
-| `DOCKERHUB_OIDC_EXPIREIN`     | Number | `300`   | Docker Hub OIDC token lifetime in seconds. Must be between `300` (5 minutes) and `21600` (6 hours) |
+| `DOCKERHUB_OIDC_EXPIREIN`     | Number | `3600`  | Docker Hub OIDC token lifetime in seconds. Must be between `300` (5 minutes) and `21600` (6 hours) |
 
 ## Contributing
 
